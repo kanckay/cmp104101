@@ -20,8 +20,8 @@ void setDateAndTime() {
   rtc.setYear(26);
   rtc.setMonth(12);
   rtc.setDate(06);
-  rtc.setHour(2);
-  rtc.setMinute(39);
+  rtc.setHour(18);
+  rtc.setMinute(48);
   rtc.setSecond(0);
 }
 
@@ -256,7 +256,6 @@ class Alarm{
 
     void alarmQuiet(){
 
-      Serial.println("Silent - debug message");
       digitalWrite(LED_BUILTIN, HIGH);
 
     }
@@ -270,7 +269,7 @@ class Alarm{
           gonOff = true;
           alarmSound();
         }
-        else if (rtc.getMinute() != minute || turnOff == true){
+        else if (rtc.getMinute() > minute || turnOff == true || rtc.getMinute() == 0 && minute == 59){
 
           Serial.println((bool)turnOff);
           gonOff = false;
@@ -322,7 +321,7 @@ void setup() {
   display.setTextSize(4);  // - a line is 21 chars in this size
   display.setTextColor(WHITE);
 
- // setDateAndTime(); // commented out for purposes
+  // setDateAndTime(); // commented out for purposes
  
 
 
@@ -331,7 +330,7 @@ void setup() {
 void displayAllDetails(){
 
   for (int i = 0; i < 3; i++ ){
-    if (alarms[i].active == true){
+    if (alarms[i].active == false){
       alarms[i].displayAlarm();
       alarms[i].timeTillAlarm();
     }
@@ -352,7 +351,7 @@ void AlarmSystemSetUp(){
   switch (choice) {
     case 1: 
 
-      if (numAlarm < 3){
+      if (numAlarm <= 3){
         alarms[numAlarm].setHour();
         alarms[numAlarm].setMinute(); 
         alarms[numAlarm].setMessage();
@@ -522,7 +521,7 @@ void loop(){
       display.setTextSize(4);
       findUseForZero(&d_hour); // before displaying hour finds if its less than ten
       display.setTextSize(1);
-      display << "\n\n\n";
+      display << "\n\n\n\n";
       /*
       if (numAlarm != 0){
         display << "   " << numAlarm << " alarm(s)" << endl << "             upcoming\n\n\n";
