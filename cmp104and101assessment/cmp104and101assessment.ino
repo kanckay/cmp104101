@@ -35,7 +35,7 @@ void setDateAndTime() {
 #define SCREEN_HEIGHT 64  // OLED display height, in pixels
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
-// bit map
+// bit map - moon
 const unsigned char myBitmap[] PROGMEM = {
   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -123,10 +123,8 @@ class Alarm{
     String message; // setting message
     int buzzer_state = HIGH; // initialising buzzer as off
 
-    
-
   public:
-    bool active = true;
+    bool active = false;
     bool turnOff = false;
     bool gonOff = false;
     bool swtch = false; // true = on, false = off - big switch for reading functions of indiviual alarm objects
@@ -136,7 +134,7 @@ class Alarm{
       hour = 25;
       minute = 61;
       message = "Empty Alarm";
-      active = true; // used to indicate if an alarm is set to go off
+      active = false; // used to indicate if an alarm is set to go off
       gonOff = false; // used to indicate if an alarm is making noise
       turnOff = false; // when s3 is pressed button is true, turns off the buzzer
       swtch = false;
@@ -152,21 +150,21 @@ class Alarm{
 
       int setting = 0;
       Serial.println("Enter the hour you would like to change the alarm to: ");
-      while (Serial.available() == 0){};
+      while (Serial.available() == 0){}; // pauses the program and waits for user input
       setting = Serial.parseInt(); 
 
-      while (setting < rtc.getHour(h12Flag, pmFlag)) {
+      while (setting < rtc.getHour(h12Flag, pmFlag) || setting > 24 || setting < 0) { // while entered value is smaller than current time or larger than 24
 
-        Serial.println("\n You can't set a time in the past! ");
+        Serial.println("\n Please enter a valid time. ");
         Serial.println("Enter the hour you would like to change the alarm to: ");
-        while (Serial.available() == 0){};
-        setting = Serial.parseInt();
+        while (Serial.available() == 0){}; // pauses the program and waits for user input
+        setting = Serial.parseInt(); 
 
       }
 
       
       hour = setting; // set input to entered value
-      Serial.println(int(hour));
+      Serial.println(int(hour)); // prints entered value
       Serial.println("Set.");
       Serial.println(" ");
     }
@@ -179,18 +177,17 @@ class Alarm{
         while (Serial.available() == 0){};
         setting = Serial.parseInt();
 
-        if (setting < rtc.getMinute() and hour == rtc.getHour(h12Flag, pmFlag)) {
-            while (setting < rtc.getMinute()) {
+        while (setting < rtc.getMinute() && hour == rtc.getHour(h12Flag, pmFlag) || setting > 60 || setting < 0) {
 
-              Serial.println("You can't set a time in the past!");
-              Serial.println("Enter the miunte you would like to change the alarm to: ");
-              while (Serial.available() == 0){};
-              setting = Serial.parseInt();
-
-            }
-            
+          Serial.println("Please enter a valid time");
+          Serial.println("Enter the miunte you would like to change the alarm to: ");
+          while (Serial.available() == 0){};
+          setting = Serial.parseInt();
 
         }
+            
+
+        
 
         minute = setting; // set input to entered value 
         Serial.println(int(minute));
@@ -239,7 +236,7 @@ class Alarm{
 
 
         Serial.print((int)hourstill);
-        Serial.print(" hours, and ");
+        Serial.print(" hours and ");
         Serial.print((int)minutestill);
         Serial.println(" minutes until this alarm.");
         Serial.println(" ");
@@ -250,7 +247,11 @@ class Alarm{
 
       buzzer_state = !buzzer_state;
       digitalWrite(LED_BUILTIN, buzzer_state);
-      Serial.print((String)message);
+      Serial.println((String)message);
+      Serial.print((int)hour);
+      Serial.print(":");
+      Serial.println((int)minute);
+      Serial.println(" ");
       
     }
 
@@ -330,7 +331,7 @@ void setup() {
 void displayAllDetails(){
 
   for (int i = 0; i < 3; i++ ){
-    if (alarms[i].active == false){
+    if (alarms[i].active == true){
       alarms[i].displayAlarm();
       alarms[i].timeTillAlarm();
     }
@@ -344,6 +345,7 @@ void AlarmSystemSetUp(){
   Serial.println("What would you like to do?");
   Serial.println("Set an alarm, View all alarms, Change exsisting alarm details (1, 2, 3)");
   int choice = 0;
+  int choice2 = 0;
 
   while (Serial.available() == 0){};
   choice = Serial.parseInt();
@@ -367,7 +369,7 @@ void AlarmSystemSetUp(){
       break;
 
     case 2: 
-      if (numAlarm = 0){
+      if (numAlarm == 0){
         Serial.println("There are no current alarms to display");
       }
       else{
@@ -376,11 +378,30 @@ void AlarmSystemSetUp(){
       break;
 
     case 3:
-        Serial.println("Pick which Alarm to change (1, 2, 3)");
-        displayAllDetails();
+        if (numAlarm == 0){
+          Serial.println("There are no current alarms to change");
+        }
+        else{
+          Serial.println("Pick which Alarm to change (1, 2, 3)");
+          displayAllDetails();
+          
+          while (Serial.available() == 0){};
+          choice2 = Serial.parseInt();
+          while (choice2 == 0 || choice2 > 3 || choice2 < numAlarm){
+            Serial.println("Please enter a number within range.");
+            while (Serial.available() == 0){};
+            choice2 = Serial.parseInt();
+          }
+          alarms[choice2-1].setHour();
+          alarms[choice2-1].setMinute(); 
+          alarms[choice2-1].setMessage();
+          alarms[choice2-1].active = true;
+          alarms[choice2-1].swtch = true;
+          }
 
-      break;
-    default: Serial.println("write sm proper");
+        break;
+        
+    default: Serial.println("Please press button two again and enter numbers within the mention.");
   }
 }
 
@@ -419,6 +440,7 @@ void loop(){
   static bool byteReadZero = true; // button 1
   static bool byteReadZeroTwo = true; // button 2
   static int but_set = 0; // variable used to set a setting changing when 7Seg S1 is pressed 
+  static bool ledturn = false; //variable to switch between 7 seg led settings
 
   // setting up 7 seg
   buttons = tm.readButtons(); 
@@ -478,6 +500,23 @@ void loop(){
   }
   
   
+  for (int i = 0; i < 3; i++){
+    if (alarms[i].gonOff == true){
+      if (ledturn == false){
+        tm.setLEDs(0xAA);
+        ledturn = !ledturn;
+      }
+      else if(ledturn == true){
+        tm.setLEDs(0x155);
+        ledturn = !ledturn;
+      }
+    }
+    else{
+      tm.setLEDs(0x00);
+    }
+  }
+    
+  
   // 7 seg set up done
   
   // displaying clock on oled and 7seg
@@ -497,6 +536,8 @@ void loop(){
   unsigned long interval2_current = millis(); // initializing millis variables to allow simultaneous execution
 
   if (interval2_current - interval1_previous > 1000){ // execute every 1 second
+  
+    Serial.println((int)numAlarm);
 
     for (int i = 0; i < 3; i++){
       alarms[i].checkScheduleandSound();
@@ -512,7 +553,7 @@ void loop(){
       int d_second = rtc.getSecond();
       int d_date = rtc.getDate();
       int d_year = rtc.getMonth(century);
-      tm.setLEDs(0x55);
+      
       
     if (but_set == 0){
 
@@ -522,16 +563,6 @@ void loop(){
       findUseForZero(&d_hour); // before displaying hour finds if its less than ten
       display.setTextSize(1);
       display << "\n\n\n\n";
-      /*
-      if (numAlarm != 0){
-        display << "   " << numAlarm << " alarm(s)" << endl << "             upcoming\n\n\n";
-
-      }
-      else{
-        display << " no upcoming" << endl << "              alarms\n\n\n";
-
-      }
-      */
 
       display.setTextSize(4);
       findUseForZero(&d_minute); // before displaying minute finds if its less than ten
@@ -572,17 +603,6 @@ void loop(){
 
   // oled display done
 
-  /*
-  int super;
-  Serial.println("Enter sm");
-
-  while (Serial.available() == 0){}
-  super = Serial.read();
-
-  Serial.println("Good boy");
-
-
-  */
 
 }
 
