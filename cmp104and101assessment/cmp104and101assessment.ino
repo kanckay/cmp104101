@@ -122,6 +122,7 @@ class Alarm{
     int minute; // to set minute
     String message; // setting message
     int buzzer_state = HIGH; // initialising buzzer as off
+    bool ledturn = false; //variable to switch between 7 seg led settings
 
   public:
     bool active = false;
@@ -253,11 +254,27 @@ class Alarm{
       Serial.println((int)minute);
       Serial.println(" ");
       
+      
+
+      if (ledturn == false){
+        tm.setLEDs(0xAA);
+
+      }
+      else if(ledturn == true){
+        tm.setLEDs(0x155);
+      }
+      
+      ledturn = !ledturn;
+    
+ 
+      
     }
 
     void alarmQuiet(){
 
       digitalWrite(LED_BUILTIN, HIGH);
+      tm.setLEDs(0x00);
+
 
     }
 
@@ -271,8 +288,6 @@ class Alarm{
           alarmSound();
         }
         else if (rtc.getMinute() > minute || turnOff == true || rtc.getMinute() == 0 && minute == 59){
-
-          Serial.println((bool)turnOff);
           gonOff = false;
           active = false;
 
@@ -387,7 +402,7 @@ void AlarmSystemSetUp(){
           
           while (Serial.available() == 0){};
           choice2 = Serial.parseInt();
-          while (choice2 == 0 || choice2 > 3 || choice2 < numAlarm){
+          while (choice2 == 0 || choice2 > 3 || choice2 > numAlarm){
             Serial.println("Please enter a number within range.");
             while (Serial.available() == 0){};
             choice2 = Serial.parseInt();
@@ -440,7 +455,6 @@ void loop(){
   static bool byteReadZero = true; // button 1
   static bool byteReadZeroTwo = true; // button 2
   static int but_set = 0; // variable used to set a setting changing when 7Seg S1 is pressed 
-  static bool ledturn = false; //variable to switch between 7 seg led settings
 
   // setting up 7 seg
   buttons = tm.readButtons(); 
@@ -464,6 +478,10 @@ void loop(){
   buttons = tm.readButtons(); // reads which button is pressed 1 through 8
   static int modPressed = 0; // variable that will be added to every time the button s1 is pressed
 
+  if(buttons > 0){
+    tm.setLEDs(0x1FF);
+  }
+
   if (buttons == 1 && byteReadZero == true){ 
     if (modPressed % 2 == 0){
       but_set = 1; // setting for 7seg displays time
@@ -472,7 +490,6 @@ void loop(){
       but_set = 0; // setting for 0led displays time
     }
     modPressed = modPressed + 1; // adds one to current value
-    Serial.println((int)but_set);
     byteReadZero = false; // makes sure nothing in the if is executed twice but disabling it after the button is pressed once 
   }
   if (buttons == 0){
@@ -500,22 +517,7 @@ void loop(){
   }
   
   
-  for (int i = 0; i < 3; i++){
-    if (alarms[i].gonOff == true){
-      if (ledturn == false){
-        tm.setLEDs(0xAA);
-        ledturn = !ledturn;
-      }
-      else if(ledturn == true){
-        tm.setLEDs(0x155);
-        ledturn = !ledturn;
-      }
-    }
-    else{
-      tm.setLEDs(0x00);
-    }
-  }
-    
+   
   
   // 7 seg set up done
   
@@ -536,8 +538,6 @@ void loop(){
   unsigned long interval2_current = millis(); // initializing millis variables to allow simultaneous execution
 
   if (interval2_current - interval1_previous > 1000){ // execute every 1 second
-  
-    Serial.println((int)numAlarm);
 
     for (int i = 0; i < 3; i++){
       alarms[i].checkScheduleandSound();
