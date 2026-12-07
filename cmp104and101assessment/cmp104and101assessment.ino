@@ -298,6 +298,7 @@ class Alarm{
 
 
 };
+
   
 // alarm array and var for setup
 Alarm a1;
@@ -307,6 +308,8 @@ Alarm alarms[3] = {a1, a2, a3}; // array to store alarms
 
 
  // Class Alarm end
+ // https://www.youtube.com/watch?v=GpsP5zySI_A&t=1612s - Serial.avalible, Serial.parseInt
+ 
 
 void setup() {
 
@@ -430,6 +433,8 @@ int convertArrtoInt(int a, int b, int c) { // used to convert a string of number
     }
     intarray >> clock;
     return clock;
+
+    // https://www.w3schools.com/cpp/ref_sstream_stringstream.asp - stringstream
 }
 
 
@@ -453,6 +458,9 @@ void loop(){
   static bool byteReadZeroTwo = true; // button 2
   static int but_set = 0; // variable used to set a setting changing when 7Seg S1 is pressed 
   static unsigned long interval1_previous = millis();  // variable for first interval
+
+  // https://www.youtube.com/watch?v=GoPZhJkL0FM - static variables
+
 
   // setting up 7 seg
   buttons = tm.readButtons(); 
