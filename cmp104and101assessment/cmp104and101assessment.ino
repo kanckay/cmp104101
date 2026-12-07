@@ -4,15 +4,14 @@
 #include <sstream>
 
 // rtc
-
+// VCC and GND connected to breadboard VCC and GND lines, F27 and F28 respectively - (SCL F25 pin D1, SCA F26 pin D2 )
 #include <DS3231.h>
 #include <Wire.h>
 DS3231 rtc;
 bool century = false;
-bool h12Flag;
+bool h12Flag; 
 bool pmFlag;
-unsigned long interval1_previous = millis(); 
-unsigned long addinterval1_previous = millis(); 
+
 
 
 void setDateAndTime() {
@@ -178,11 +177,11 @@ class Alarm{
         while (Serial.available() == 0){};
         setting = Serial.parseInt();
 
-        while (setting < rtc.getMinute() && hour == rtc.getHour(h12Flag, pmFlag) || setting > 60 || setting < 0) {
+        while (setting < rtc.getMinute() && hour == rtc.getHour(h12Flag, pmFlag) || setting > 60 || setting < 0) { // loop until the user enters a value within range
 
           Serial.println("Please enter a valid time");
           Serial.println("Enter the miunte you would like to change the alarm to: ");
-          while (Serial.available() == 0){};
+          while (Serial.available() == 0){}; // halts the program until user input
           setting = Serial.parseInt();
 
         }
@@ -200,7 +199,7 @@ class Alarm{
     void setMessage() {
 
         Serial.println("Enter your message: ");
-        while (Serial.available() == 0){};
+        while (Serial.available() == 0){}; // halts the program for user input 
         message = Serial.readString();
         Serial.println("Set."); 
         Serial.println(" ");
@@ -220,12 +219,12 @@ class Alarm{
 
     }
 
-    void timeTillAlarm() {
-        int hourstill = hour - rtc.getHour(h12Flag, pmFlag);
+    void timeTillAlarm() { // used to calculate time until alarm
+        int hourstill = hour - rtc.getHour(h12Flag, pmFlag); 
         int minutestill = minute - rtc.getMinute();
         if (hourstill > 0 && minute < rtc.getMinute()){
 
-          minutestill = 60 - rtc.getMinute() + minute;
+          minutestill = 60 - rtc.getMinute() + minute; 
           
         }
         if (hourstill > 0 && minute > rtc.getMinute()){
@@ -246,7 +245,7 @@ class Alarm{
     
     void alarmSound(){
 
-      buzzer_state = !buzzer_state;
+      buzzer_state = !buzzer_state; // switches buzzer state to low or high depending on the previous state
       digitalWrite(LED_BUILTIN, buzzer_state);
       Serial.println((String)message);
       Serial.print((int)hour);
@@ -257,7 +256,7 @@ class Alarm{
       
 
       if (ledturn == false){
-        tm.setLEDs(0xAA);
+        tm.setLEDs(0xAA); 
 
       }
       else if(ledturn == true){
@@ -272,8 +271,8 @@ class Alarm{
 
     void alarmQuiet(){
 
-      digitalWrite(LED_BUILTIN, HIGH);
-      tm.setLEDs(0x00);
+      digitalWrite(LED_BUILTIN, HIGH); // turn off buzzer
+      tm.setLEDs(0x00); // turn off LED
 
 
     }
@@ -284,12 +283,12 @@ class Alarm{
       if (swtch == true){
 
         if (rtc.getHour(h12Flag, pmFlag) == hour && rtc.getMinute() == minute && turnOff == false){
-          gonOff = true;
-          alarmSound();
+          gonOff = true; // tells the program the buzzer is going off
+          alarmSound(); // turnms the buzzer and leds on
         }
         else if (rtc.getMinute() > minute || turnOff == true || rtc.getMinute() == 0 && minute == 59){
-          gonOff = false;
-          active = false;
+          gonOff = false; // tells the program the buzzer is off
+          active = false; // tells the program the alarm is off
 
         }
       }
@@ -297,8 +296,6 @@ class Alarm{
         
       
     }
-
-
 
 
 };
@@ -317,7 +314,7 @@ void setup() {
 
   Wire.begin();
   Serial.begin(115200);
-  tm.displayBegin();
+  tm.displayBegin(); // 7 seg (VCC and GND connected to breadboard VCC and GND lines (connected to wemos pin GND and 5V))
 
   // Buzzer (1E, 4E Breadboard, D4 Pin)
   pinMode(LED_BUILTIN, OUTPUT);
@@ -327,7 +324,7 @@ void setup() {
   // welcome
   Serial.println("\nWelcome to my presentation!");
 
-  // -- OLED -------------  breadboard 1 (J14, J15, J16, J17) Connected Breadboard Ground and VCC Pins
+  // -- OLED -------------  breadboard (J14, J15, J16, J17) Connected Breadboard Ground and VCC Pins
   //                        DIO D7, CLK D6, STB D5
   display.begin(SSD1306_SWITCHCAPVCC, OLED_SCREEN_I2C_ADDRESS);
   display.display();
@@ -337,15 +334,15 @@ void setup() {
   display.setTextSize(4);  // - a line is 21 chars in this size
   display.setTextColor(WHITE);
 
-  // setDateAndTime(); // commented out for purposes
- 
-
+  // setDateAndTime(); // commented out to not set date and time again
 
 }
 
+
+
 void displayAllDetails(){
 
-  for (int i = 0; i < 3; i++ ){
+  for (int i = 0; i < 3; i++ ){ // loops through each object that is set to alarm and displays their details
     if (alarms[i].active == true){
       alarms[i].displayAlarm();
       alarms[i].timeTillAlarm();
@@ -355,15 +352,15 @@ void displayAllDetails(){
 
 }
 
-void AlarmSystemSetUp(){
+void AlarmSystemSetUp(){ // after button two is pressed function is called for user to set alarm info
   
   Serial.println("What would you like to do?");
   Serial.println("Set an alarm, View all alarms, Change exsisting alarm details (1, 2, 3)");
   int choice = 0;
   int choice2 = 0;
 
-  while (Serial.available() == 0){};
-  choice = Serial.parseInt();
+  while (Serial.available() == 0){}; // pauses the program until user input
+  choice = Serial.parseInt(); 
   
   switch (choice) {
     case 1: 
@@ -402,7 +399,7 @@ void AlarmSystemSetUp(){
           
           while (Serial.available() == 0){};
           choice2 = Serial.parseInt();
-          while (choice2 == 0 || choice2 > 3 || choice2 > numAlarm){
+          while (choice2 == 0 || choice2 > 3 || choice2 > numAlarm){ // while user input is outside of range 
             Serial.println("Please enter a number within range.");
             while (Serial.available() == 0){};
             choice2 = Serial.parseInt();
@@ -443,7 +440,7 @@ void findUseForZero(int* a) {
   if (*a < 10) {
     display << "0" << *a; 
   } else {
-    display << *a;
+    display << *a; 
   }
 }
 
@@ -455,6 +452,7 @@ void loop(){
   static bool byteReadZero = true; // button 1
   static bool byteReadZeroTwo = true; // button 2
   static int but_set = 0; // variable used to set a setting changing when 7Seg S1 is pressed 
+  static unsigned long interval1_previous = millis(); 
 
   // setting up 7 seg
   buttons = tm.readButtons(); 
@@ -505,12 +503,12 @@ void loop(){
     byteReadZeroTwo = true; // while the button is released, sets variable to true, allowing an input to be read for the next time it is pressed
   }  
 
-  if (buttons == 4){
+  if (buttons == 4){ // when button s3 is pressed
     for (int i = 0; i < 3; i++){
       if (alarms[i].gonOff == true){
         alarms[i].turnOff = true;
         alarms[i].swtch = false;
-        alarms[i].alarmQuiet();
+        alarms[i].alarmQuiet(); // calls function when button pressed, silences alarm
       }
 
     }
@@ -555,7 +553,7 @@ void loop(){
       int d_year = rtc.getMonth(century);
       
       
-    if (but_set == 0){
+    if (but_set == 0){ // displays time on oled and date on 7 seg
 
       display.clearDisplay();
       display.setCursor(0, 0);
@@ -581,7 +579,7 @@ void loop(){
         // draw moon
       }
     }
-    else {
+    else { // displays date on oled and time on 7 seg
       
       display.clearDisplay();
       display.setCursor(0, 0);
@@ -591,13 +589,13 @@ void loop(){
       findUseForZero(&d_year);
       display << "\n";
       display.setTextSize(2);
-      display << rtc.getYear() + 2000;
+      display << rtc.getYear() + 2000; 
     }
 
-    interval1_previous = interval2_current;
+    interval1_previous = interval2_current; // restarts milli timer 
 
   }
-  display.display();
+  display.display(); // display everything 
 
 
 
@@ -605,6 +603,8 @@ void loop(){
 
 
 }
+
+
 
 
 
