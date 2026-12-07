@@ -288,7 +288,6 @@ class Alarm{
         }
         else if (rtc.getMinute() > minute || turnOff == true || rtc.getMinute() == 0 && minute == 59){
           gonOff = false; // tells the program the buzzer is off
-          active = false; // tells the program the alarm is off
 
         }
       }
@@ -305,7 +304,6 @@ Alarm a1;
 Alarm a2;
 Alarm a3;
 Alarm alarms[3] = {a1, a2, a3}; // array to store alarms
-int numAlarm = 0; // number of alarms set
 
 
  // Class Alarm end
@@ -356,8 +354,9 @@ void AlarmSystemSetUp(){ // after button two is pressed function is called for u
   
   Serial.println("What would you like to do?");
   Serial.println("Set an alarm, View all alarms, Change exsisting alarm details (1, 2, 3)");
-  int choice = 0;
-  int choice2 = 0;
+  int choice = 0; // variable to direct cases
+  int choice2 = 0; // variable for case 3
+  static int numAlarm = 0; // number of alarms set
 
   while (Serial.available() == 0){}; // pauses the program until user input
   choice = Serial.parseInt(); 
@@ -409,7 +408,8 @@ void AlarmSystemSetUp(){ // after button two is pressed function is called for u
           alarms[choice2-1].setMessage();
           alarms[choice2-1].active = true;
           alarms[choice2-1].swtch = true;
-          }
+          alarms[choice2-1].turnOff = false;
+        }
 
         break;
         
@@ -452,7 +452,7 @@ void loop(){
   static bool byteReadZero = true; // button 1
   static bool byteReadZeroTwo = true; // button 2
   static int but_set = 0; // variable used to set a setting changing when 7Seg S1 is pressed 
-  static unsigned long interval1_previous = millis(); 
+  static unsigned long interval1_previous = millis();  // variable for first interval
 
   // setting up 7 seg
   buttons = tm.readButtons(); 
